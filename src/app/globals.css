@@ -1,0 +1,287 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-display: var(--font-display-loaded), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-serif-loaded), Georgia, serif;
+  --font-sans: var(--font-sans-loaded), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-loaded), ui-monospace, SFMono-Regular, monospace;
+
+  /* Dark Obsidian Luxury Palette */
+  --color-obsidian: #080808;
+  --color-obsidian-deep: #050506;
+  --color-surface: #111114;
+  --color-surface-hover: #17171b;
+  --color-alabaster: #f2f2f0;
+  --color-stone-muted: #a1a1aa;
+  --color-champagne: #c9a96e;
+  --color-champagne-hi: #dfc28c;
+
+  /* ShadCN Semantic Tokens */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --bg-obsidian: #080808;
+  --bg-obsidian-deep: #050506;
+  --bg-surface: #111114;
+  --bg-surface-hover: #17171b;
+  --bg-glass: rgba(14, 14, 18, 0.72);
+
+  --border-hairline: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --border-accent: rgba(201, 169, 110, 0.42);
+
+  --ink-primary: #f2f2f0;
+  --ink-secondary: #a1a1aa;
+  --ink-muted: #6b6b73;
+
+  --accent-champagne: #c9a96e;
+  --accent-champagne-hi: #dfc28c;
+  --accent-glow: rgba(201, 169, 110, 0.14);
+
+  /* ShadCN Dark-First Default Tokens */
+  --background: #080808;
+  --foreground: #f2f2f0;
+  --card: #111114;
+  --card-foreground: #f2f2f0;
+  --popover: #111114;
+  --popover-foreground: #f2f2f0;
+  --primary: #f2f2f0;
+  --primary-foreground: #080808;
+  --secondary: #18181c;
+  --secondary-foreground: #f2f2f0;
+  --muted: #18181c;
+  --muted-foreground: #a1a1aa;
+  --accent: #1d1d22;
+  --accent-foreground: #f2f2f0;
+  --destructive: #dc2626;
+  --destructive-foreground: #fafafa;
+  --border: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.12);
+  --ring: #c9a96e;
+  --radius: 0.5rem;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    background-color: var(--bg-obsidian);
+    color: var(--ink-primary);
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--bg-obsidian);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: rgba(201, 169, 110, 0.28);
+    color: #f2f2f0;
+  }
+}
+
+/* Editorial Micro Typography */
+.editorial-tag {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.hairline-b {
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.hairline-t {
+  border-top: 1px solid var(--border-hairline);
+}
+
+.hairline-all {
+  border: 1px solid var(--border-hairline);
+}
+
+/* Marquee smooth GPU-only ticker */
+@keyframes marquee-left {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  animation: marquee-left 34s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+}
+
+/* Monumental Footer Wordmark Champagne Glow */
+@keyframes footer-glow-breathe {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 14px rgba(201, 169, 110, 0.22))
+      drop-shadow(0 0 32px rgba(201, 169, 110, 0.1));
+  }
+  50% {
+    filter: drop-shadow(0 0 24px rgba(201, 169, 110, 0.5))
+      drop-shadow(0 0 54px rgba(201, 169, 110, 0.24));
+  }
+}
+
+@keyframes footer-aura-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.footer-wordmark-glow {
+  animation: footer-glow-breathe 4.6s ease-in-out infinite;
+  will-change: filter;
+}
+
+.footer-glow-aura {
+  animation: footer-aura-pulse 4.6s ease-in-out infinite;
+  will-change: opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-wordmark-glow,
+  .footer-glow-aura {
+    animation: none;
+    filter: drop-shadow(0 0 18px rgba(201, 169, 110, 0.3));
+    opacity: 0.7;
+  }
+}
+
+/* Rich Tiptap prose typography on Dark Obsidian */
+.obsidian-prose {
+  color: #d4d4d8;
+  line-height: 1.75;
+}
+.obsidian-prose h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 2.2vw, 1.875rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: #f2f2f0;
+  margin-top: 2.25rem;
+  margin-bottom: 0.75rem;
+}
+.obsidian-prose h3 {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: #f2f2f0;
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+}
+.obsidian-prose p {
+  margin-bottom: 1.1rem;
+}
+.obsidian-prose ul {
+  list-style-type: disc;
+  padding-left: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+.obsidian-prose ol {
+  list-style-type: decimal;
+  padding-left: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+.obsidian-prose li {
+  margin-bottom: 0.45rem;
+}
+.obsidian-prose li::marker {
+  color: #c9a96e;
+}
+.obsidian-prose strong {
+  color: #f2f2f0;
+  font-weight: 600;
+}
+.obsidian-prose a {
+  color: #c9a96e;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.obsidian-prose blockquote {
+  border-left: 2px solid rgba(201, 169, 110, 0.55);
+  padding-left: 1rem;
+  font-style: italic;
+  color: #a1a1aa;
+  margin: 1.5rem 0;
+}
+.obsidian-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  padding: 0.1rem 0.35rem;
+  color: #dfc28c;
+}
+.obsidian-prose pre {
+  background: #0c0c0f;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  padding: 1rem;
+  overflow-x: auto;
+  margin: 1.25rem 0;
+}
+.obsidian-prose pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+.obsidian-prose img {
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  margin: 1.5rem 0;
+}

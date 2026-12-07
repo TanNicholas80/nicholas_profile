@@ -1,0 +1,302 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ============================================================================
+// BETTER AUTH MODELS (Single-Admin Locked)
+// ============================================================================
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  role          String    @default("admin")
+  createdAt     DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime  @updatedAt @db.Timestamptz(6)
+  sessions      Session[]
+  accounts      Account[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime @db.Timestamptz(6)
+  token     String   @unique
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime? @db.Timestamptz(6)
+  refreshTokenExpiresAt DateTime? @db.Timestamptz(6)
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(6)
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String    @id
+  identifier String
+  value      String
+  expiresAt  DateTime  @db.Timestamptz(6)
+  createdAt  DateTime? @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime? @updatedAt @db.Timestamptz(6)
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ============================================================================
+// PORTFOLIO CONTENT MODELS
+// ============================================================================
+
+model SiteProfile {
+  id                String    @id @default("singleton")
+  fullName          String
+  brandMonogram     String    @default("NICHOLAS.")
+  roleTitle         String
+  heroHeadline      String
+  heroAccentWord    String?
+  heroSubtitle      String
+  aboutManifesto    String
+  bioHtml           String
+  location          String
+  timezone          String    @default("Asia/Jakarta")
+  coordinates       String?
+  yearsExperience   Float     @default(1.5)
+  isAvailable       Boolean   @default(true)
+  availabilityLabel String    @default("Available for select engagements")
+  email             String
+  avatarUrl         String?
+  avatarPath        String?
+  resumeUrl         String?
+  resumePath        String?
+  resumeFileName    String?
+  resumeSizeBytes   Int?
+  resumeUpdatedAt   DateTime? @db.Timestamptz(6)
+  seoTitle          String?
+  seoDescription    String?
+  updatedAt         DateTime  @updatedAt @db.Timestamptz(6)
+
+  @@map("site_profile")
+}
+
+model Project {
+  id              String           @id @default(cuid())
+  slug            String           @unique
+  title           String
+  summary         String
+  contentHtml     String
+  category        String
+  role            String
+  year            String
+  clientName      String?
+  thumbnailUrl    String?
+  thumbnailPath   String?
+  gallery         Json             @default("[]")
+  techStack       String[]         @default([])
+  liveUrl         String?
+  repoUrl         String?
+  isNda           Boolean          @default(false)
+  featured        Boolean          @default(false)
+  isPublished     Boolean          @default(true)
+  sortOrder       Int              @default(0)
+  createdAt       DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime         @updatedAt @db.Timestamptz(6)
+  analyticsEvents AnalyticsEvent[]
+
+  @@index([isPublished, featured, sortOrder])
+  @@index([isPublished, sortOrder])
+  @@map("projects")
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  FREELANCE
+  INTERNSHIP
+}
+
+model Experience {
+  id              String         @id @default(cuid())
+  company         String
+  role            String
+  employmentType  EmploymentType @default(FULL_TIME)
+  location        String
+  startDate       DateTime       @db.Timestamptz(6)
+  endDate         DateTime?      @db.Timestamptz(6)
+  isCurrent       Boolean        @default(false)
+  descriptionHtml String
+  techTags        String[]       @default([])
+  companyUrl      String?
+  logoUrl         String?
+  logoPath        String?
+  sortOrder       Int            @default(0)
+  isPublished     Boolean        @default(true)
+  createdAt       DateTime       @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime       @updatedAt @db.Timestamptz(6)
+
+  @@index([isPublished, sortOrder])
+  @@map("experiences")
+}
+
+model Education {
+  id           String    @id @default(cuid())
+  institution  String
+  degree       String
+  fieldOfStudy String
+  location     String?
+  startDate    DateTime  @db.Timestamptz(6)
+  endDate      DateTime? @db.Timestamptz(6)
+  isCurrent    Boolean   @default(false)
+  gpa          String?
+  description  String?
+  logoUrl      String?
+  logoPath     String?
+  sortOrder    Int       @default(0)
+  isPublished  Boolean   @default(true)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime  @updatedAt @db.Timestamptz(6)
+
+  @@index([isPublished, sortOrder])
+  @@map("educations")
+}
+
+enum SkillCategory {
+  FRONTEND
+  BACKEND
+  DATABASE_CLOUD
+  DEVOPS_TOOLS
+  DESIGN_MOTION
+}
+
+model Skill {
+  id          String        @id @default(cuid())
+  name        String
+  category    SkillCategory
+  iconKey     String?
+  proficiency Int?
+  isFeatured  Boolean       @default(true)
+  isVisible   Boolean       @default(true)
+  sortOrder   Int           @default(0)
+  createdAt   DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime      @updatedAt @db.Timestamptz(6)
+
+  @@index([isVisible, category, sortOrder])
+  @@index([isVisible, isFeatured, sortOrder])
+  @@map("skills")
+}
+
+model SocialLink {
+  id        String   @id @default(cuid())
+  platform  String
+  label     String
+  url       String
+  iconKey   String
+  isVisible Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  @@index([isVisible, sortOrder])
+  @@map("social_links")
+}
+
+model Faq {
+  id          String   @id @default(cuid())
+  question    String
+  answerHtml  String
+  category    String   @default("General")
+  isPublished Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(6)
+
+  @@index([isPublished, sortOrder])
+  @@map("faqs")
+}
+
+// ============================================================================
+// INBOX & FIRST-PARTY ANALYTICS MODELS
+// ============================================================================
+
+enum MessageStatus {
+  UNREAD
+  READ
+  REPLIED
+  ARCHIVED
+}
+
+model ContactMessage {
+  id        String        @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  status    MessageStatus @default(UNREAD)
+  ipHash    String?
+  userAgent String?
+  repliedAt DateTime?     @db.Timestamptz(6)
+  createdAt DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime      @updatedAt @db.Timestamptz(6)
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
+  @@map("contact_messages")
+}
+
+enum AnalyticsEventType {
+  PAGE_VIEW
+  PROJECT_VIEW
+  RESUME_DOWNLOAD
+  SOCIAL_CLICK
+  CONTACT_SUBMIT
+}
+
+model AnalyticsEvent {
+  id          String             @id @default(cuid())
+  eventType   AnalyticsEventType
+  path        String
+  projectId   String?
+  project     Project?           @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  targetLabel String?
+  referrer    String?
+  deviceType  String?
+  country     String?
+  sessionHash String
+  createdAt   DateTime           @default(now()) @db.Timestamptz(6)
+
+  @@index([eventType, createdAt(sort: Desc)])
+  @@index([projectId, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc), sessionHash])
+  @@map("analytics_events")
+}
